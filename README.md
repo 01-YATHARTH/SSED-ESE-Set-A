@@ -5,9 +5,10 @@
 - **Branch:** CSE AI D
 - **Forked Repository:** https://github.com/01-YATHARTH/SSED-ESE-Set-A
 - **Pull Request:** https://github.com/atindeRR/SSED-ESE-Set-A/pull/31
-- **Docker Hub Images:**
-  - Backend: `06yatharth/bookstore-backend:1.0.0` (https://hub.docker.com/r/06yatharth/bookstore-backend)
-  - Frontend: `06yatharth/bookstore-frontend:1.0.0` (https://hub.docker.com/r/06yatharth/bookstore-frontend)
+- **Docker Hub Images (Permanent Public Registry):**
+  - Backend: `06yatharth/bookstore-backend:1.0.0` (also tagged `latest` — https://hub.docker.com/r/06yatharth/bookstore-backend)
+  - Frontend: `06yatharth/bookstore-frontend:1.0.0` (also tagged `latest` — https://hub.docker.com/r/06yatharth/bookstore-frontend)
+  - Database: `postgres:16-alpine` (configured in `k8s/04-database.yaml`)
 
 ## Application & Monitoring URLs (Local Kind Cluster `kind-ssed-lab`)
 
@@ -21,21 +22,32 @@
 ## Setup & Deployment Instructions
 
 ### 1. Build and Push Container Images (Docker Hub)
+- `backend/Dockerfile`: `node:20-alpine`, production dependencies (`npm install --omit=dev`), non-root `node` user, port `3000`.
+- `frontend/Dockerfile`: Multi-stage build (`node:20-alpine` Vite build → `nginx:1.27-alpine`), port `80`, Nginx reverse-proxy for `/api/` and `/metrics`.
+
 ```bash
 docker build -t 06yatharth/bookstore-backend:1.0.0 -t 06yatharth/bookstore-backend:latest ./backend
 docker build -t 06yatharth/bookstore-frontend:1.0.0 -t 06yatharth/bookstore-frontend:latest ./frontend
+
 docker push 06yatharth/bookstore-backend:1.0.0
+docker push 06yatharth/bookstore-backend:latest
 docker push 06yatharth/bookstore-frontend:1.0.0
+docker push 06yatharth/bookstore-frontend:latest
 ```
 
 ### 2. Create Database Secret & Deploy Online Bookstore (`bookstore` namespace)
+`k8s/05-backend.yaml` deploys `06yatharth/bookstore-backend:1.0.0` and `k8s/06-frontend.yaml` deploys `06yatharth/bookstore-frontend:1.0.0`. `k8s/02-secret.yaml` is kept as a sanitized placeholder template; create the live Secret out-of-band before applying workloads:
+
 ```bash
-kubectl create namespace bookstore --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f k8s/00-namespace.yaml
 kubectl create secret generic bookstore-secret -n bookstore \
   --from-literal=POSTGRES_USER=bookstore \
   --from-literal=POSTGRES_PASSWORD='<YOUR_DB_PASSWORD>' \
   --from-literal=DATABASE_URL='postgresql://bookstore:<YOUR_DB_PASSWORD>@postgres:5432/bookstore'
+
 kubectl apply -f k8s/01-configmap.yaml -f k8s/03-database-pvc.yaml -f k8s/04-database.yaml -f k8s/05-backend.yaml -f k8s/06-frontend.yaml -f k8s/07-ingress.yaml -f k8s/08-hpa.yaml
+kubectl rollout status deployment/backend -n bookstore
+kubectl rollout status deployment/frontend -n bookstore
 kubectl get pods,svc,pvc,ingress -n bookstore
 ```
 
