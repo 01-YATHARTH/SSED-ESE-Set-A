@@ -19,6 +19,26 @@
 6. Use the supplied React frontend, Node.js/Express backend, and PostgreSQL database as the application baseline.
 7. You may modify the supplied source code and configuration to complete the tasks.
 8. Submit source code, Dockerfiles, Kubernetes manifests, Prometheus configuration, Grafana dashboard export, screenshots, and a README containing URLs.
+9. **Fork the Repository:** Before cloning the starter project, students must fork the official Set A repository into their own GitHub account.
+
+10. **Clone Your Fork:** Clone the forked repository to your local system. Do not directly clone the instructor's original repository.
+
+11. **Work on Your Fork:** Complete all tasks, including Dockerfiles, Kubernetes manifests, Prometheus configuration, Grafana dashboard exports, and documentation, within your forked repository.
+
+12. **Commit and Push:** Commit your changes regularly with meaningful commit messages and push them to your forked GitHub repository.
+
+13. **Create a Pull Request:** Once all tasks are completed, create a Pull Request (PR) from your forked repository to the original instructor repository.
+
+14. **PR Documentation:** Include your name, university roll number, deployment details, application URL, and a summary of completed tasks in the Pull Request description.
+
+15. **Final Submission:** Submit the following on Moodle:
+    - GitHub repository URL (forked repository).
+    - Pull Request URL.
+    - Completed project source code and configuration files.
+    - Screenshots and evidence of successful deployment and monitoring.
+    - README.md containing setup instructions, application URLs, and verification steps.
+
+**Important:** Submission through a GitHub Pull Request is mandatory. Submissions without a valid Pull Request will be considered incomplete.
 
 ---
 
