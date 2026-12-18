@@ -7,6 +7,7 @@ const API_BASE = import.meta.env.VITE_API_URL ?? '';
 function App() {
   const [books, setBooks] = useState([]);
   const [message, setMessage] = useState('Loading catalogue...');
+  const [orderStatus, setOrderStatus] = useState('');
   async function load() {
     try {
       const r = await fetch(`${API_BASE}/api/books`);
@@ -20,9 +21,13 @@ function App() {
       method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify({bookIds:[book.id]})
     });
-    const data = await r.json(); alert(`${data.message} (Order ID: ${data.orderId})`);
+    const data = await r.json();
+    const msg = `${data.message} — "${book.title}" (Order ID: ${data.orderId})`;
+    setOrderStatus(msg);
+    alert(msg);
   }
   return <main><header><h1>Campus Bookstore</h1><p>Explore the starter catalogue</p></header>
+    {orderStatus && <p style={{background:'#dcfce7',color:'#166534',padding:'10px 14px',borderRadius:'8px',fontWeight:600}}>{orderStatus}</p>}
     {message && <p>{message}</p>}<section className="grid">{books.map(b =>
       <article key={b.id}><h2>{b.title}</h2><p>by {b.author}</p>
         <strong>${Number(b.price).toFixed(2)}</strong>

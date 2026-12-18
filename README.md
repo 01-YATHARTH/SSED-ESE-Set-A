@@ -4,9 +4,10 @@
 - **Registration Number:** `202401100300287`
 - **Branch:** CSE AI D
 - **Forked Repository:** https://github.com/01-YATHARTH/SSED-ESE-Set-A
-- **Container Registry Images (`ttl.sh`):**
-  - Backend: `ttl.sh/01-yatharth-bookstore-backend:24h`
-  - Frontend: `ttl.sh/01-yatharth-bookstore-frontend:24h`
+- **Pull Request:** https://github.com/atindeRR/SSED-ESE-Set-A/pull/31
+- **Docker Hub Images:**
+  - Backend: `06yatharth/bookstore-backend:1.0.0` (https://hub.docker.com/r/06yatharth/bookstore-backend)
+  - Frontend: `06yatharth/bookstore-frontend:1.0.0` (https://hub.docker.com/r/06yatharth/bookstore-frontend)
 
 ## Application & Monitoring URLs (Local Kind Cluster `kind-ssed-lab`)
 
@@ -19,17 +20,22 @@
 
 ## Setup & Deployment Instructions
 
-### 1. Build and Push Container Images
+### 1. Build and Push Container Images (Docker Hub)
 ```bash
-docker build -t ttl.sh/01-yatharth-bookstore-backend:24h ./backend
-docker build -t ttl.sh/01-yatharth-bookstore-frontend:24h ./frontend
-docker push ttl.sh/01-yatharth-bookstore-backend:24h
-docker push ttl.sh/01-yatharth-bookstore-frontend:24h
+docker build -t 06yatharth/bookstore-backend:1.0.0 -t 06yatharth/bookstore-backend:latest ./backend
+docker build -t 06yatharth/bookstore-frontend:1.0.0 -t 06yatharth/bookstore-frontend:latest ./frontend
+docker push 06yatharth/bookstore-backend:1.0.0
+docker push 06yatharth/bookstore-frontend:1.0.0
 ```
 
-### 2. Deploy Online Bookstore to Kubernetes (`bookstore` namespace)
+### 2. Create Database Secret & Deploy Online Bookstore (`bookstore` namespace)
 ```bash
-kubectl apply -f k8s/
+kubectl create namespace bookstore --dry-run=client -o yaml | kubectl apply -f -
+kubectl create secret generic bookstore-secret -n bookstore \
+  --from-literal=POSTGRES_USER=bookstore \
+  --from-literal=POSTGRES_PASSWORD='<YOUR_DB_PASSWORD>' \
+  --from-literal=DATABASE_URL='postgresql://bookstore:<YOUR_DB_PASSWORD>@postgres:5432/bookstore'
+kubectl apply -f k8s/01-configmap.yaml -f k8s/03-database-pvc.yaml -f k8s/04-database.yaml -f k8s/05-backend.yaml -f k8s/06-frontend.yaml -f k8s/07-ingress.yaml -f k8s/08-hpa.yaml
 kubectl get pods,svc,pvc,ingress -n bookstore
 ```
 
