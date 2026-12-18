@@ -16,7 +16,7 @@
 | Frontend (React + Nginx) | `svc/frontend` (NodePort `30085` / port-forward) | `http://localhost:8085` (`kubectl port-forward -n bookstore svc/frontend 8085:80`) |
 | Backend API (`/api/books`, `/api/orders`, `/health`, `/metrics`) | `svc/backend` (ClusterIP `3000`, proxied via Nginx `/api/`) | `http://localhost:8085/api/books` |
 | Prometheus UI & Targets | `svc/monitoring-kube-prometheus-prometheus` | `http://localhost:9090` (`kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090`) |
-| Grafana Dashboard (`Online Bookstore Monitoring`) | `svc/monitoring-grafana` (`admin` / `admin`) | `http://localhost:3001/d/bookstore-monitoring` (`kubectl port-forward -n monitoring svc/monitoring-grafana 3001:80`) |
+| Grafana Dashboard (`Online Bookstore Monitoring`) | `svc/monitoring-grafana` (Secret-managed credentials) | `http://localhost:3001/d/bookstore-monitoring` (`kubectl port-forward -n monitoring svc/monitoring-grafana 3001:80`) |
 
 ## Setup & Deployment Instructions
 
@@ -41,11 +41,16 @@ kubectl get pods,svc,pvc,ingress -n bookstore
 
 ### 3. Deploy Monitoring Stack (Prometheus, Grafana, `kube-state-metrics`)
 ```bash
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create secret generic grafana-admin-secret -n monitoring \
+  --from-literal=admin-user=admin \
+  --from-literal=admin-password='<STRONG_GRAFANA_PASSWORD>'
+
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 helm repo update
 helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
-  --namespace monitoring --create-namespace \
-  --set grafana.adminPassword=admin \
+  --namespace monitoring \
+  --set grafana.admin.existingSecret=grafana-admin-secret \
   --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false
 kubectl apply -f prometheus/servicemonitor.yaml
 ```
